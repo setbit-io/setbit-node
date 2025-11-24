@@ -1,0 +1,41 @@
+{
+  "name": "@setbit-io/node",
+  "version": "0.1.0",
+  "description": "Official Node.js SDK for SetBit - Simple feature flags and A/B testing",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "scripts": {
+    "test": "node --test",
+    "example": "node example.js"
+  },
+  "keywords": [
+    "feature-flags",
+    "feature-toggles",
+    "ab-testing",
+    "experimentation",
+    "setbit",
+    "flags",
+    "rollout",
+    "percentage-rollout"
+  ],
+  "author": "SetBit <support@setbit.io>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/setbit-io/setbit-node.git"
+  },
+  "bugs": {
+    "url": "https://github.com/setbit-io/setbit-node/issues"
+  },
+  "homepage": "https://setbit.io",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ]
+}
