@@ -61,10 +61,11 @@ switch (variant) {
     showPrice129();
 }
 
-// Track conversions
-await client.track('purchase', userId, 'pricing-experiment', {
-  amount: 99.99,
-  currency: 'USD'
+// Track conversions (pass variant for proper attribution)
+await client.track('purchase', userId, {
+  flagName: 'pricing-experiment',
+  variant: variant,
+  metadata: { amount: 99.99, currency: 'USD' }
 });
 ```
 
@@ -86,7 +87,7 @@ const client = new SetBitClient(config);
 // All methods are fully typed
 const enabled: boolean = await client.enabled('feature', userId, false);
 const variant: string = await client.variant('experiment', userId, 'control');
-await client.track('event', userId, 'flag', { key: 'value' });
+await client.track('event', userId, { flagName: 'flag', variant, metadata: { key: 'value' } });
 ```
 
 ## API Reference
@@ -189,30 +190,35 @@ if (variant === 'enabled') {
 
 ---
 
-### `track(eventName, userId, flagName, metadata)`
+### `track(eventName, userId, options)`
 
 Track a conversion event or user action.
 
 **Parameters:**
 - `eventName` (string): Name of the event (e.g., "purchase", "signup", "click")
 - `userId` (string, **required**): User identifier
-- `flagName` (string, optional): Flag name to associate with event (use `null` to omit)
-- `metadata` (object, optional): Metadata object
+- `options` (object, optional): Tracking options
+  - `flagName` (string): Flag name to associate with event
+  - `variant` (string): Variant the user was assigned to (for A/B test attribution)
+  - `metadata` (object): Additional metadata
 
 **Returns:** `Promise<void>` - Resolves when tracking completes (fails silently)
 
 **Example:**
 ```javascript
-// Track with metadata
-await client.track('purchase', userId, 'pricing-experiment', {
-  amount: 99.99,
-  currency: 'USD',
-  plan: 'starter'
+// Track conversion with variant attribution (recommended for A/B tests)
+const variant = await client.variant('pricing-experiment', userId, 'control');
+// ... user interacts with the variant ...
+// ... later when they convert ...
+await client.track('purchase', userId, {
+  flagName: 'pricing-experiment',
+  variant: variant,
+  metadata: { amount: 99.99, currency: 'USD' }
 });
 
 // Track without flag association
-await client.track('signup', userId, null, {
-  source: 'organic'
+await client.track('signup', userId, {
+  metadata: { source: 'organic' }
 });
 
 // Track simple event
@@ -249,11 +255,16 @@ app.get('/api/checkout', async (req, res) => {
 app.post('/api/purchase', async (req, res) => {
   const userId = req.user.id;
   const amount = req.body.amount;
+  const variant = req.body.variant; // Pass from frontend or re-evaluate
 
   // Process purchase...
 
-  // Track conversion
-  await flagClient.track('purchase', userId, 'new-checkout', { amount });
+  // Track conversion with variant attribution
+  await flagClient.track('purchase', userId, {
+    flagName: 'new-checkout',
+    variant: variant,
+    metadata: { amount }
+  });
 
   res.json({ success: true });
 });
@@ -344,7 +355,7 @@ const enabled = await client.enabled('risky-feature', userId, false);
 const variant = await client.variant('experiment', userId, 'control');
 
 // Track fails silently (logs error but doesn't block)
-await client.track('event', userId, 'flag', { key: 'value' });
+await client.track('event', userId, { flagName: 'flag', metadata: { key: 'value' } });
 ```
 
 ## Best Practices

@@ -165,14 +165,23 @@ class SetBitClient {
    * Track a conversion event or user action
    * @param {string} eventName - Name of the event (e.g., "purchase", "signup")
    * @param {string} userId - User identifier (required)
-   * @param {string} [flagName] - Optional flag name to associate with event
-   * @param {Object} [metadata] - Optional metadata object
+   * @param {Object} [options] - Optional tracking options
+   * @param {string} [options.flagName] - Flag name to associate with event
+   * @param {string} [options.variant] - Variant the user was assigned to (for A/B test attribution)
+   * @param {Object} [options.metadata] - Optional metadata object
    * @returns {Promise<void>}
    */
-  async track(eventName, userId, flagName = null, metadata = null) {
+  async track(eventName, userId, options = {}) {
     if (!userId) {
       this._logError('User ID is required for tracking', new Error('Missing userId parameter'));
       return;
+    }
+
+    // Support legacy signature: track(eventName, userId, flagName, metadata)
+    if (typeof options === 'string') {
+      const flagName = options;
+      const metadata = arguments[3] || null;
+      options = { flagName, metadata };
     }
 
     try {
@@ -182,12 +191,16 @@ class SetBitClient {
         tags: this.tags
       };
 
-      if (flagName) {
-        body.flag_name = flagName;
+      if (options.flagName) {
+        body.flag_name = options.flagName;
       }
 
-      if (metadata) {
-        body.metadata = metadata;
+      if (options.variant) {
+        body.variant = options.variant;
+      }
+
+      if (options.metadata) {
+        body.metadata = options.metadata;
       }
 
       await this._request('/api/track', {

@@ -98,20 +98,21 @@ export class SetBitClient {
    *
    * @param eventName - Name of the event (e.g., "purchase", "signup", "click")
    * @param userId - User identifier (required)
-   * @param flagName - Optional flag name to associate with event
-   * @param metadata - Optional metadata object
+   * @param options - Optional tracking options
    *
    * @example
    * ```typescript
-   * // Track with metadata
-   * await client.track('purchase', userId, 'pricing-experiment', {
-   *   amount: 99.99,
-   *   currency: 'USD',
-   *   plan: 'starter'
+   * // Track conversion with variant attribution (recommended for A/B tests)
+   * const variant = await client.variant('pricing-experiment', userId);
+   * // ... later when user converts ...
+   * await client.track('purchase', userId, {
+   *   flagName: 'pricing-experiment',
+   *   variant: variant,
+   *   metadata: { amount: 99.99, currency: 'USD' }
    * });
    *
    * // Track without flag association
-   * await client.track('signup', userId, null, { source: 'organic' });
+   * await client.track('signup', userId, { metadata: { source: 'organic' } });
    *
    * // Track simple event
    * await client.track('button_click', userId);
@@ -120,9 +121,40 @@ export class SetBitClient {
   track(
     eventName: string,
     userId: string,
+    options?: TrackOptions
+  ): Promise<void>;
+
+  /**
+   * Track a conversion event (legacy signature)
+   * @deprecated Use options object instead: track(eventName, userId, { flagName, metadata })
+   */
+  track(
+    eventName: string,
+    userId: string,
     flagName?: string | null,
     metadata?: Record<string, any> | null
   ): Promise<void>;
+}
+
+/**
+ * Options for tracking events
+ */
+export interface TrackOptions {
+  /**
+   * Flag name to associate with the event
+   */
+  flagName?: string;
+
+  /**
+   * Variant the user was assigned to (for A/B test attribution)
+   * Pass this to correctly attribute conversions to variants
+   */
+  variant?: string;
+
+  /**
+   * Optional metadata object
+   */
+  metadata?: Record<string, any>;
 }
 
 export default SetBitClient;
